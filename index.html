@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Youth Space - Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ── DARK (default) ── */
+:root{
+  --bg:#0a0a0a;
+  --bg2:#111111;
+  --bg3:#181818;
+  --bg4:#1e1e1e;
+  --border:#1e1e1e;
+  --border2:#2a2a2a;
+  --border3:#333333;
+  --text:#e8e8e8;
+  --text2:#b0b0b0;
+  --muted:#6b6b6b;
+  --muted2:#4a4a4a;
+  --purple:#7c3aed;
+  --purple2:#6d28d9;
+  --purple-light:#a855f7;
+  --purple-dim:rgba(124,58,237,0.12);
+  --purple-glow:rgba(124,58,237,0.35);
+  --orange:#f97316;
+  --green:#22c55e;
+  --yellow:#eab308;
+  --blue:#3b82f6;
+  --red:#ef4444;
+  --shadow:rgba(0,0,0,.6);
+  --hero-bg:linear-gradient(135deg,#1a0533 0%,#0e0e1f 40%,#0a0a0a 70%);
+}
+
+/* ── LIGHT ── */
+body.light{
+  --bg:#f5f4f9;
+  --bg2:#ffffff;
+  --bg3:#eeecf7;
+  --bg4:#e5e3f0;
+  --border:#dddae8;
+  --border2:#ccc9dd;
+  --border3:#b8b5cc;
+  --text:#1a1730;
+  --text2:#4a4768;
+  --muted:#8e8aaa;
+  --muted2:#b5b2cc;
+  --purple:#6d28d9;
+  --purple2:#5b21b6;
+  --purple-light:#7c3aed;
+  --purple-dim:rgba(109,40,217,0.10);
+  --purple-glow:rgba(109,40,217,0.22);
+  --orange:#d9620a;
+  --green:#16a34a;
+  --shadow:rgba(80,60,120,.10);
+  --hero-bg:linear-gradient(135deg,#ede9fe 0%,#f5f3ff 50%,#f5f4f9 100%);
+}
+
+body{
+  font-family:'Poppins',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+  overflow:hidden;
+  font-size:14px;
+  transition:background .3s,color .3s;
+}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+
+/* ══════════════════════════════════
+   LOGIN / REGISTER
+══════════════════════════════════ */
+#auth-screen{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+}
+#auth-screen.hidden{display:none}
+
+.auth-wrap{
+  width:430px;
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:22px;
+  padding:38px 40px;
+  box-shadow:0 30px 80px var(--shadow);
+  position:relative;overflow:hidden;
+}
+.auth-wrap::before{
+  content:'';position:absolute;top:-120px;right:-120px;
+  width:340px;height:340px;pointer-events:none;
+  background:radial-gradient(circle,var(--purple-glow) 0%,transparent 70%);
+}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.auth-logo-icon{
+  width:34px;height:34px;background:var(--purple);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-style:italic;font-weight:900;font-size:15px;color:#fff;
+  box-shadow:0 0 18px var(--purple-glow);
+}
+.auth-logo-text{font-size:19px;font-weight:700;color:var(--text);letter-spacing:-.5px}
+.auth-logo-text span{color:var(--muted);font-weight:300}
+
+/* tab switcher */
+.auth-tabs{display:flex;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:24px;gap:3px}
+.auth-tab{
+  flex:1;padding:8px;border-radius:8px;font-size:12px;font-weight:600;
+  cursor:pointer;color:var(--muted);background:none;border:none;
+  font-family:'Poppins',sans-serif;transition:all .2s;
+}
+.auth-tab.active{background:var(--bg2);color:var(--purple-light);box-shadow:0 1px 6px var(--shadow)}
+
+.auth-panel{display:none}
+.auth-panel.active{display:block}
+
+.auth-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:4px}
+.auth-sub{font-size:12px;color:var(--muted);margin-bottom:22px}
+
+.auth-field{margin-bottom:14px}
+.auth-label{font-size:10px;font-weight:700;color:var(--text2);margin-bottom:6px;display:block;letter-spacing:.06em;text-transform:uppercase}
+.auth-input{
+  width:100%;background:var(--bg3);border:1.5px solid var(--border2);
+  border-radius:10px;padding:11px 15px;color:var(--text);
+  font-family:'Poppins',sans-serif;font-size:13px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.auth-input:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-dim)}
+.auth-input::placeholder{color:var(--muted)}
+.auth-input.error-border{border-color:var(--red)}
+.auth-error{font-size:11px;color:var(--red);margin-top:4px;display:none}
+.auth-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auth-btn{
+  width:100%;padding:12px;border-radius:11px;border:none;
+  background:linear-gradient(135deg,var(--purple),var(--purple-light));
+  color:#fff;font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:opacity .2s,transform .1s;margin-top:6px;
+  box-shadow:0 4px 18px var(--purple-glow);
+}
+.auth-btn:hover{opacity:.92}
+.auth-btn:active{transform:scale(.98)}
+.auth-demo{text-align:center;margin-top:14px;font-size:11px;color:var(--muted)}
+.auth-demo a{color:var(--purple-light);cursor:pointer;font-weight:600}
+.auth-success{
+  background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);
+  border-radius:9px;padding:10px 14px;font-size:12px;color:var(--green);
+  margin-top:12px;display:none;
+}
+
+/* ══════════════════════════════════
+   TOPBAR
+══════════════════════════════════ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;height:54px;
+  background:var(--bg);border-bottom:1px solid var(--border);
+  flex-shrink:0;z-index:200;position:relative;
+  transition:background .3s,border-color .3s;
+}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.hamburger{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  padding:6px;display:flex;flex-direction:column;gap:4px;
+  border-radius:6px;transition:background .2s;
+}
+.hamburger:hover{background:var(--bg3)}
+.hamburger span{display:block;width:18px;height:2px;background:currentColor;border-radius:2px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer}
+.logo-icon{
+  width:28px;height:28px;background:var(--purple);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-style:italic;font-weight:900;font-size:14px;color:#fff;
+  box-shadow:0 0 14px var(--purple-glow);
+}
+.logo-text{font-size:16px;font-weight:700;letter-spacing:-.5px;color:var(--text)}
+.logo-text span{color:var(--muted);font-weight:300}
+.topbar-right{display:flex;align-items:center;gap:10px;position:relative}
+
+.xp-badge{
+  display:flex;align-items:center;gap:6px;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:50px;padding:5px 12px;font-size:12px;font-weight:600;
+  cursor:pointer;transition:border-color .2s;position:relative;
+}
+.xp-badge:hover{border-color:var(--purple)}
+.xp-level{
+  background:var(--purple);color:#fff;width:18px;height:18px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;
+}
+.xp-num{color:var(--text)}
+
+.streak-badge{
+  display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
+  color:var(--orange);background:var(--bg3);border:1px solid var(--border2);
+  border-radius:50px;padding:5px 12px;cursor:pointer;transition:border-color .2s;position:relative;
+}
+.streak-badge:hover{border-color:var(--orange)}
+
+.icon-btn{
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:50px;color:var(--muted);cursor:pointer;
+  padding:7px 9px;transition:all .2s;display:flex;align-items:center;justify-content:center;
+}
+.icon-btn:hover{border-color:var(--border3);color:var(--text)}
+
+.avatar-btn{
+  width:32px;height:32px;
+  background:linear-gradient(135deg,var(--purple),var(--purple-light));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:13px;color:#fff;cursor:pointer;
+  border:2px solid var(--purple);transition:box-shadow .2s;position:relative;
+}
+.avatar-btn::after{
+  content:'';position:absolute;bottom:0;right:0;
+  width:9px;height:9px;background:var(--green);
+  border-radius:50%;border:2px solid var(--bg);
+}
+.avatar-btn:hover{box-shadow:0 0 0 3px var(--purple-dim)}
+
+/* Dropdowns */
+.dropdown{
+  position:absolute;top:calc(100% + 10px);right:0;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:14px;padding:6px;min-width:220px;
+  box-shadow:0 20px 60px var(--shadow);z-index:999;
+  display:none;
+}
+.dropdown.open{display:block;animation:fadeDown .15s ease}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+.avatar-dropdown{min-width:240px}
+.avatar-dd-head{padding:14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.avatar-dd-pic{
+  width:42px;height:42px;
+  background:linear-gradient(135deg,var(--purple),var(--purple-light));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:16px;color:#fff;flex-shrink:0;position:relative;
+}
+.avatar-dd-pic::after{content:'';position:absolute;bottom:1px;right:1px;width:10px;height:10px;background:var(--green);border-radius:50%;border:2px solid var(--bg2)}
+.avatar-dd-name{font-size:14px;font-weight:700;color:var(--text)}
+.avatar-dd-email{font-size:11px;color:var(--muted);margin-top:1px}
+.avatar-dd-lvl{font-size:10px;font-weight:600;color:var(--purple-light);margin-top:4px}
+.dd-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-radius:10px;cursor:pointer;font-size:13px;color:var(--text2);transition:all .2s;
+}
+.dd-item:hover{background:var(--bg3);color:var(--text)}
+.dd-item.danger{color:var(--red)}
+.dd-item.danger:hover{background:rgba(239,68,68,.1)}
+
+.xp-dropdown{min-width:250px;right:auto;left:0}
+.xp-dd-inner{padding:14px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.xp-dd-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;color:var(--muted)}
+.xp-dd-row span:last-child{color:var(--text);font-weight:600}
+.xp-dd-bar{height:6px;background:var(--border2);border-radius:10px;overflow:hidden;margin-top:10px}
+.xp-dd-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--purple-light));border-radius:10px;transition:width .5s ease}
+.xp-dd-pct{font-size:11px;color:var(--muted);text-align:center;margin-top:5px}
+
+.streak-dropdown{min-width:340px}
+.streak-dd-head{padding:14px;border-bottom:1px solid var(--border);margin-bottom:4px;position:relative}
+.streak-dd-close{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1}
+.streak-dd-title{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px}
+.streak-dd-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.streak-dd-body{display:flex;gap:12px;padding:12px 14px 14px}
+.streak-cal{flex:1}
+.streak-cal-lbl{font-size:10px;color:var(--muted);margin-bottom:7px}
+.streak-days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.s-day-lbl{font-size:9px;color:var(--muted);text-align:center;padding:2px 0}
+.s-day{width:26px;height:26px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted)}
+.s-day.streak{background:rgba(249,115,22,.18);border-color:rgba(249,115,22,.4);color:var(--orange)}
+.s-day.today{border-color:var(--purple);color:var(--purple-light);background:var(--purple-dim)}
+.streak-stats-col{min-width:130px;display:flex;flex-direction:column;gap:10px}
+.streak-big{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px}
+.streak-big-lbl{font-size:10px;color:var(--muted)}
+.streak-big-val{font-size:26px;font-weight:900;color:var(--text);line-height:1.15}
+.streak-big-sub{font-size:10px;color:var(--orange);font-weight:600}
+.streak-mini{display:flex;justify-content:space-between;font-size:11px}
+.streak-mini-lbl{color:var(--muted)}
+.streak-mini-val{color:var(--text);font-weight:600}
+.streak-legend{display:flex;gap:12px;padding:0 14px 12px;font-size:10px;color:var(--muted)}
+.streak-legend-item{display:flex;align-items:center;gap:5px}
+.s-legend-dot{width:10px;height:10px;border-radius:3px}
+
+/* ══════════════════════════════════
+   SIDEBAR
+══════════════════════════════════ */
+.app-body{display:flex;flex:1;overflow:hidden}
+aside{
+  width:220px;background:var(--bg);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:14px 10px;
+  flex-shrink:0;overflow-y:auto;transition:background .3s,border-color .3s;
+}
+.nav-section-label{
+  font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);padding:0 10px;margin:14px 0 5px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;
+  cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;
+  border:1px solid transparent;user-select:none;
+}
+.nav-item:hover{background:var(--purple-dim);color:var(--text2)}
+.nav-item.active{background:var(--purple-dim);color:var(--purple-light);border-color:rgba(124,58,237,.2)}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.sidebar-footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--border)}
+.theme-row{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:12px;color:var(--muted)}
+.toggle-track{width:34px;height:18px;background:var(--purple);border-radius:50px;position:relative;cursor:pointer;margin-left:auto;flex-shrink:0;transition:background .3s}
+.toggle-thumb{width:12px;height:12px;background:#fff;border-radius:50%;position:absolute;top:3px;transition:left .2s;left:3px}
+body:not(.light) .toggle-thumb{left:19px}
+body.light .toggle-thumb{left:3px}
+
+/* ══════════════════════════════════
+   MAIN / PAGES
+══════════════════════════════════ */
+main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.page{display:none;flex:1;flex-direction:column}
+.page.active{display:flex}
+
+/* ══════════════════════════════════
+   HOME
+══════════════════════════════════ */
+.home-hero{
+  background:var(--hero-bg);
+  padding:30px 36px 26px;position:relative;overflow:hidden;flex-shrink:0;
+}
+.home-hero::before{content:'';position:absolute;top:-80px;right:-80px;width:340px;height:340px;background:radial-gradient(circle,var(--purple-glow) 0%,transparent 65%);border-radius:50%;pointer-events:none}
+.home-hero h1{font-size:23px;font-weight:700;color:var(--text);margin-bottom:4px;position:relative;z-index:1}
+.home-hero h1 span{color:var(--purple-light)}
+.home-hero p{font-size:12px;color:var(--muted);position:relative;z-index:1}
+.home-content{display:flex;flex:1;overflow:hidden}
+.home-main{flex:1;padding:22px 28px;overflow-y:auto}
+.home-right{width:270px;flex-shrink:0;border-left:1px solid var(--border);padding:18px 16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+
+.perf-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:22px;transition:background .3s,border-color .3s}
+.perf-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.perf-title{font-size:14px;font-weight:700;color:var(--text)}
+.perf-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.tab-group{display:flex;gap:2px;background:var(--bg3);border-radius:8px;padding:3px}
+.tab-btn{padding:5px 10px;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;color:var(--muted);background:none;border:none;transition:all .2s;font-family:'Poppins',sans-serif}
+.tab-btn.active{background:var(--purple);color:#fff}
+.chart-area{height:130px;position:relative;margin-bottom:8px}
+.chart-days{display:flex;justify-content:space-between;margin-top:6px}
+.chart-day{text-align:center;font-size:10px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+.chart-day .dot{width:5px;height:5px;border-radius:50%;background:var(--border2)}
+.chart-day.today .dot{background:var(--purple)}
+.chart-day.today{color:var(--purple-light)}
+.xp-pill{background:var(--purple);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:50px}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);border-radius:11px;overflow:hidden;margin-top:16px}
+.stat-cell{background:var(--bg2);padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.stat-label{font-size:10px;color:var(--muted);font-weight:500}
+.stat-value{font-size:14px;font-weight:700;color:var(--text)}
+.stat-value.xp-col{color:var(--purple-light)}
+
+.section-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:3px}
+.section-sub{font-size:11px;color:var(--muted);margin-bottom:12px}
+.filter-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px}
+.filter-tab{padding:8px 13px;font-size:12px;font-weight:500;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s}
+.filter-tab.active{color:var(--purple-light);border-bottom-color:var(--purple)}
+.empty-state{text-align:center;padding:32px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty-icon{opacity:.3;line-height:1}
+
+.topics-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.topic-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:13px;cursor:pointer;transition:border-color .2s,transform .15s}
+.topic-card:hover{border-color:var(--border3);transform:translateY(-2px)}
+.topic-tag{font-size:10px;color:var(--muted);margin-bottom:6px}
+.topic-name{font-size:11px;font-weight:600;color:var(--text);line-height:1.4}
+
+.activity-card{background:var(--bg2);border:1px solid var(--border);border-radius:13px;padding:15px}
+.activity-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.activity-title{font-size:13px;font-weight:700;color:var(--text)}
+.continue-btn{background:none;border:1px solid var(--border2);border-radius:50px;padding:4px 11px;font-size:11px;color:var(--purple-light);cursor:pointer;font-family:'Poppins',sans-serif;transition:border-color .2s}
+.continue-btn:hover{border-color:var(--purple)}
+.activity-date{font-size:11px;color:var(--muted);margin-bottom:8px}
+.activity-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px}
+.activity-item:last-child{border-bottom:none}
+.activity-empty{font-size:12px;color:var(--muted2)}
+
+.promo-card{
+  border-radius:14px;overflow:hidden;position:relative;min-height:200px;
+  background:linear-gradient(135deg,#6d28d9 0%,#4c1d95 50%,#0f0a1e 100%);
+  border:1px solid rgba(124,58,237,.3);padding:18px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.promo-eyebrow{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.15em;color:#c4b5fd;margin-bottom:4px}
+.promo-title{font-size:22px;font-weight:900;font-style:italic;color:#fff;line-height:1.1;margin-bottom:8px}
+.promo-discount{display:inline-block;background:#fff;color:#000;font-size:11px;font-weight:800;padding:4px 10px;border-radius:50px;margin-bottom:8px}
+.promo-footer{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#d1d5db}
+
+/* ══════════════════════════════════
+   CURSOS
+══════════════════════════════════ */
+.page-inner{flex:1;overflow-y:auto}
+.courses-banner{position:relative;height:220px;overflow:hidden}
+.banner-slides{display:flex;height:100%;transition:transform .5s ease}
+.banner-slide{min-width:100%;height:100%;position:relative;display:flex;align-items:center;padding:40px 60px;overflow:hidden}
+.banner-slide:nth-child(1){background:linear-gradient(135deg,#0f0020 0%,#1a003f 50%,#0d0010 100%)}
+.banner-slide:nth-child(2){background:linear-gradient(135deg,#001a30 0%,#003040 50%,#001020 100%)}
+.banner-slide:nth-child(3){background:linear-gradient(135deg,#1a0a00 0%,#2d1500 50%,#0a0a00 100%)}
+.banner-content{position:relative;z-index:2;max-width:520px}
+.banner-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--purple-light);margin-bottom:8px}
+.banner-title{font-size:30px;font-weight:900;color:#fff;line-height:1.05;margin-bottom:6px}
+.banner-sub{font-size:13px;color:rgba(255,255,255,.55)}
+.banner-logo{position:absolute;bottom:18px;left:60px;font-size:18px;font-weight:900;font-style:italic;color:#fff;opacity:.7}
+.banner-logo span{color:var(--purple-light)}
+.banner-visual{position:absolute;right:0;top:0;height:100%;width:50%;display:flex;align-items:center;justify-content:flex-end;padding-right:40px}
+.tech-icons{display:flex;flex-wrap:wrap;gap:10px;max-width:240px;justify-content:flex-end}
+.tech-icon{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;font-style:italic;border:1px solid rgba(255,255,255,.12)}
+.banner-dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:10}
+.banner-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:all .3s}
+.banner-dot.active{width:18px;border-radius:3px;background:#fff}
+.banner-arrow{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;font-size:13px;z-index:10;transition:background .2s}
+.banner-arrow:hover{background:rgba(124,58,237,.5)}
+.banner-arrow.left{left:14px}
+.banner-arrow.right{right:14px}
+.courses-body{padding:22px 28px}
+.courses-tabs{display:flex;border-bottom:1px solid var(--border)}
+.courses-tab{padding:9px 15px;font-size:12px;font-weight:500;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s}
+.courses-tab.active{color:var(--purple-light);border-bottom-color:var(--purple)}
+.type-btns{display:flex;gap:6px;margin-left:auto}
+.type-btn{padding:6px 14px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;transition:all .2s;border:1px solid var(--purple);background:var(--purple-dim);color:var(--purple-light)}
+.type-btn.alt{background:none;border-color:var(--border2);color:var(--muted)}
+.type-btn.alt:hover{border-color:var(--border3)}
+.filters-row{display:flex;gap:7px;margin:14px 0 20px;flex-wrap:wrap}
+.filter-btn{display:flex;align-items:center;gap:5px;background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:6px 11px;font-size:11px;color:var(--text2);cursor:pointer;font-family:'Poppins',sans-serif;transition:border-color .2s}
+.filter-btn:hover{border-color:var(--border3)}
+.courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px}
+.course-card{background:var(--bg2);border:1px solid var(--border);border-radius:13px;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.course-card:hover{border-color:var(--border3);transform:translateY(-3px);box-shadow:0 8px 30px var(--shadow)}
+.course-thumb{width:100%;height:150px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;text-align:center;padding:20px;line-height:1.4;position:relative;overflow:hidden;flex-direction:column;gap:4px}
+.course-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(0,0,0,.5))}
+.course-badge{position:absolute;top:9px;left:9px;z-index:2;background:var(--purple);color:#fff;font-size:9px;font-weight:700;text-transform:uppercase;padding:3px 8px;border-radius:4px;letter-spacing:.05em}
+.course-thumb-label{position:relative;z-index:1;text-align:center}
+.course-thumb-label strong{font-size:19px;font-weight:900;font-style:italic;display:block;margin-bottom:3px}
+.course-body{padding:13px}
+.course-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;line-height:1.4}
+.course-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.course-duration{color:var(--muted)}
+.course-level{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:2px 7px;color:var(--text2);font-size:10px;font-weight:600}
+.course-price{font-size:14px;font-weight:700;color:var(--purple-light);margin-top:9px}
+.course-progress{height:3px;background:var(--border2);border-radius:10px;margin-top:9px;overflow:hidden}
+.course-progress-fill{height:100%;background:var(--purple);border-radius:10px}
+
+/* ══════════════════════════════════
+   NIK
+══════════════════════════════════ */
+.nik-layout{flex:1;display:flex;overflow:hidden}
+.nik-chat{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.nik-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.nik-header-left{display:flex;align-items:center;gap:12px}
+.nik-avatar{width:40px;height:40px;background:var(--purple);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px var(--purple-glow);flex-shrink:0}
+.nik-name{font-size:14px;font-weight:700;color:var(--text)}
+.nik-status{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:1px}
+.online-dot{width:6px;height:6px;background:var(--green);border-radius:50%;flex-shrink:0}
+.nik-tabs{display:flex;gap:6px}
+.nik-tab{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;color:var(--muted);background:none;border:1px solid transparent;transition:all .2s;font-family:'Poppins',sans-serif}
+.nik-tab.active{background:var(--purple-dim);color:var(--purple-light);border-color:rgba(124,58,237,.2)}
+.nik-tab:hover:not(.active){background:var(--bg3);color:var(--text2)}
+.chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex}
+.msg.bot{justify-content:flex-start}
+.msg.user{justify-content:flex-end}
+.msg-bubble{max-width:66%;padding:12px 14px;border-radius:16px;font-size:13px;line-height:1.6}
+.msg.bot .msg-bubble{background:var(--bg3);border:1px solid var(--border);border-top-left-radius:4px;display:flex;gap:10px}
+.msg.user .msg-bubble{background:var(--purple);color:#fff;border-top-right-radius:4px}
+.msg-bot-icon{width:24px;height:24px;background:var(--purple);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 8px var(--purple-glow)}
+.msg-text{color:var(--text)}
+.msg-time{font-size:9px;color:var(--muted);margin-top:4px;display:block}
+
+/* ── Audio message bubble ── */
+.msg-audio-bubble{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(124,58,237,.15);
+  border:1px solid rgba(124,58,237,.3);
+  border-radius:12px;padding:8px 12px;min-width:200px;
+}
+.audio-play-btn{
+  width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;
+  background:var(--purple);display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background .2s;
+}
+.audio-play-btn:hover{background:var(--purple2)}
+.audio-waveform{flex:1;height:28px;display:flex;align-items:center;gap:2px;overflow:hidden}
+.audio-bar{width:3px;border-radius:2px;background:var(--purple-light);opacity:.6;flex-shrink:0}
+.audio-duration{font-size:10px;color:var(--muted);flex-shrink:0;min-width:28px;text-align:right}
+
+/* ── Chat input area (updated) ── */
+.chat-input-area{
+  padding:12px 20px;border-top:1px solid var(--border);
+  display:flex;flex-direction:column;gap:8px;
+  background:var(--bg);flex-shrink:0;
+}
+.chat-input-row{display:flex;align-items:center;gap:8px}
+.chat-input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.chat-input:focus{border-color:var(--purple)}
+.chat-input::placeholder{color:var(--muted)}
+.flash-btn{background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--muted);cursor:pointer;padding:9px 10px;transition:all .2s;display:flex;align-items:center;flex-shrink:0}
+.flash-btn:hover{border-color:var(--border3);color:var(--text2)}
+.send-btn{width:38px;height:38px;background:var(--purple);border:none;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;flex-shrink:0}
+.send-btn:hover{background:var(--purple2)}
+
+/* ── Mic button ── */
+.mic-btn{
+  width:38px;height:38px;border-radius:9px;border:1px solid var(--border2);
+  background:var(--bg2);color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;position:relative;
+}
+.mic-btn:hover{border-color:var(--border3);color:var(--text)}
+.mic-btn.recording{
+  background:rgba(239,68,68,.12);border-color:var(--red);color:var(--red);
+  animation:micPulse 1.2s ease infinite;
+}
+@keyframes micPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.35)}
+  50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}
+}
+
+/* ── Recording bar ── */
+.recording-bar{
+  display:none;align-items:center;gap:10px;
+  background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);
+  border-radius:10px;padding:8px 14px;
+}
+.recording-bar.active{display:flex}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;animation:recBlink .8s ease infinite}
+@keyframes recBlink{0%,100%{opacity:1}50%{opacity:.2}}
+.rec-label{font-size:12px;color:var(--red);font-weight:600}
+.rec-timer{font-size:12px;color:var(--muted);margin-left:auto}
+.rec-waveform{display:flex;align-items:center;gap:2px;height:20px}
+.rec-wave-bar{width:3px;border-radius:2px;background:var(--red);opacity:.5}
+.rec-cancel{background:none;border:1px solid var(--border2);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--muted);cursor:pointer;font-family:'Poppins',sans-serif;transition:all .2s;flex-shrink:0}
+.rec-cancel:hover{border-color:var(--red);color:var(--red)}
+.rec-send{background:var(--red);border:none;border-radius:6px;padding:4px 12px;font-size:11px;color:#fff;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;transition:opacity .2s;flex-shrink:0}
+.rec-send:hover{opacity:.88}
+
+/* ── Audio preview (before send) ── */
+.audio-preview{
+  display:none;align-items:center;gap:10px;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:10px;padding:8px 14px;
+}
+.audio-preview.active{display:flex}
+.preview-label{font-size:12px;color:var(--text2);font-weight:600;flex:1}
+.preview-dur{font-size:11px;color:var(--muted)}
+.preview-discard{background:none;border:1px solid var(--border2);border-radius:6px;padding:4px 10px;font-size:11px;color:var(--muted);cursor:pointer;font-family:'Poppins',sans-serif;flex-shrink:0;transition:border-color .2s}
+.preview-discard:hover{border-color:var(--red);color:var(--red)}
+.preview-send{background:var(--purple);border:none;border-radius:6px;padding:4px 14px;font-size:11px;color:#fff;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;flex-shrink:0;transition:opacity .2s;display:flex;align-items:center;gap:5px}
+.preview-send:hover{opacity:.88}
+
+.nik-right{width:255px;flex-shrink:0;border-left:1px solid var(--border);padding:16px 14px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.nik-info-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:13px}
+.nik-info-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}
+.nik-info-row:last-child{margin-bottom:0}
+.nik-info-lbl{color:var(--muted)}
+.nik-info-val{color:var(--text);font-weight:600}
+.nik-info-val.green{color:var(--green)}
+.panel-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:14px}
+.panel-card-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.action-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:12px;color:var(--text2);margin-bottom:6px;transition:border-color .2s}
+.action-item:hover{border-color:var(--purple)}
+.action-item:last-child{margin-bottom:0}
+.stat-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:12px}
+.stat-item:last-child{margin-bottom:0}
+.stat-item-lbl{display:flex;align-items:center;gap:7px;color:var(--text2)}
+.stat-item-val{font-weight:700;color:var(--text)}
+.typing{display:flex;gap:4px;align-items:center;padding:4px 0}
+.typing span{width:6px;height:6px;background:var(--muted);border-radius:50%;animation:tbounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes tbounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+/* ══════════════════════════════════
+   PLANOS
+══════════════════════════════════ */
+.planos-page{flex:1;overflow-y:auto}
+.planos-hero{text-align:center;padding:50px 40px 32px;background:radial-gradient(ellipse at center top,var(--purple-dim) 0%,transparent 65%)}
+.plano-badge{display:inline-flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--border2);border-radius:50px;padding:6px 16px;font-size:12px;color:var(--text);margin-bottom:20px}
+.planos-title{font-size:50px;font-weight:900;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;margin-bottom:12px}
+.planos-sub{font-size:13px;color:var(--muted);max-width:440px;margin:0 auto 22px;line-height:1.7}
+.planos-stats{display:flex;justify-content:center;gap:24px;font-size:12px;color:var(--muted)}
+.plans-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:740px;margin:0 auto;padding:24px 36px}
+.plan-card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:24px;position:relative}
+.plan-card.popular{background:linear-gradient(145deg,#1a0533,#0d0520);border-color:rgba(124,58,237,.4)}
+body.light .plan-card.popular{background:linear-gradient(145deg,#ede9fe,#f5f3ff);border-color:rgba(109,40,217,.3)}
+.popular-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;padding:5px 16px;border-radius:50px;white-space:nowrap}
+.plan-icon{width:44px;height:44px;background:var(--purple-dim);border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;border:1px solid rgba(124,58,237,.3)}
+.plan-name{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+.plan-desc{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.plan-price{font-size:34px;font-weight:900;color:var(--text);line-height:1;margin-bottom:3px}
+.plan-price span{font-size:14px;font-weight:400;color:var(--muted)}
+.plan-period{font-size:11px;color:var(--muted);margin-bottom:20px}
+.plan-features{list-style:none;margin-bottom:20px;display:flex;flex-direction:column;gap:8px}
+.plan-features li{font-size:12px;color:var(--text);display:flex;align-items:flex-start;gap:8px}
+.plan-features li::before{content:'✓';color:var(--purple-light);font-weight:700;font-size:10px;display:flex;align-items:center;justify-content:center;width:16px;height:16px;background:var(--purple-dim);border-radius:50%;border:1px solid rgba(124,58,237,.3);flex-shrink:0;margin-top:1px}
+.plan-cta{width:100%;padding:11px;border-radius:10px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;border:none}
+.plan-cta.outline{background:none;border:1px solid var(--border2);color:var(--text)}
+.plan-cta.outline:hover{border-color:var(--purple);color:var(--purple-light)}
+.plan-cta.filled{background:linear-gradient(135deg,var(--purple),var(--purple-light));color:#fff;box-shadow:0 4px 16px var(--purple-glow)}
+.plan-cta.filled:hover{opacity:.9}
+.plan-guarantee{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
+.all-plans-section{max-width:740px;margin:0 auto;padding:0 36px 36px}
+.all-plans-card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:32px;text-align:center}
+.all-plans-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:26px}
+.features-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.feat-item{display:flex;flex-direction:column;align-items:center;gap:8px}
+.feat-icon{width:48px;height:48px;background:var(--purple-dim);border:1px solid rgba(124,58,237,.25);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.feat-name{font-size:12px;font-weight:700;color:var(--text)}
+.feat-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.support-section{text-align:center;padding:32px;color:var(--muted);font-size:14px}
+.support-btn{background:linear-gradient(135deg,var(--purple),var(--purple-light));color:#fff;border:none;border-radius:10px;padding:12px 28px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;margin-top:12px;display:inline-block;box-shadow:0 4px 16px var(--purple-glow)}
+
+/* ══════════════════════════════════
+   MEUS CONTEUDOS
+══════════════════════════════════ */
+.my-contents{padding:28px 36px;flex:1}
+.page-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:3px}
+.page-sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.content-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:18px}
+.content-tab{display:flex;align-items:center;gap:6px;padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s}
+.content-tab.active{color:var(--purple-light);border-bottom-color:var(--purple)}
+.pills{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap}
+.pill{padding:5px 13px;border-radius:50px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;transition:all .2s;background:var(--bg3);border:1px solid var(--border2);color:var(--muted)}
+.pill.active{background:var(--purple-dim);border-color:var(--purple);color:var(--purple-light)}
+
+/* ══════════════════════════════════
+   RANKING
+══════════════════════════════════ */
+.ranking-page{padding:28px 36px;flex:1;overflow-y:auto}
+.ranking-table{width:100%;border-collapse:collapse}
+.ranking-table thead th{text-align:left;padding:9px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--border)}
+.ranking-table tbody tr{border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.ranking-table tbody tr:hover{background:var(--bg2)}
+.ranking-table tbody td{padding:11px 14px;font-size:13px;color:var(--text2)}
+.rank-pos{font-weight:700;color:var(--text);width:36px}
+.rank-pos.gold{color:var(--yellow)}
+.rank-pos.silver{color:#a0a0b0}
+.rank-pos.bronze{color:#c87941}
+.rank-user{display:flex;align-items:center;gap:10px}
+.rank-ava{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.rank-name{color:var(--text);font-weight:600;font-size:13px}
+.rank-level{font-size:11px;color:var(--muted)}
+.rank-xp{color:var(--purple-light);font-weight:700}
+.rank-streak-cell{color:var(--orange);display:flex;align-items:center;gap:4px}
+
+/* ══════════════════════════════════
+   AJUDA
+══════════════════════════════════ */
+.ajuda-page{padding:28px 36px;flex:1;overflow-y:auto}
+.ajuda-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:22px}
+.ajuda-tab{display:flex;align-items:center;gap:6px;padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s}
+.ajuda-tab.active{color:var(--purple-light);border-bottom-color:var(--purple)}
+.ajuda-search{width:100%;background:var(--bg2);border:1.5px solid var(--border2);border-radius:10px;padding:11px 15px;color:var(--text);font-family:'Poppins',sans-serif;font-size:13px;outline:none;margin-bottom:22px;transition:border-color .2s}
+.ajuda-search:focus{border-color:var(--purple)}
+.ajuda-search::placeholder{color:var(--muted)}
+.ajuda-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ajuda-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .2s,transform .15s}
+.ajuda-card:hover{border-color:var(--border3);transform:translateY(-2px)}
+.ajuda-thumb{height:120px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:12px}
+.ajuda-cat{position:relative;z-index:1;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 9px;border-radius:4px;color:#fff}
+.ajuda-card-body{padding:13px}
+.ajuda-card-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px}
+.ajuda-card-desc{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:8px}
+.ajuda-card-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted2)}
+.ajuda-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.ajuda-tag{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:10px;color:var(--muted2)}
+
+/* ══════════════════════════════════
+   COMING SOON / JORNADA
+══════════════════════════════════ */
+.coming-soon{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.cs-icon{width:80px;height:80px;border-radius:50%;background:var(--purple-dim);border:1px solid rgba(124,58,237,.2);display:flex;align-items:center;justify-content:center}
+.cs-title{font-size:18px;font-weight:700;color:var(--text)}
+.cs-sub{font-size:13px;color:var(--muted);text-align:center;max-width:320px}
+.cs-btn{background:var(--purple-dim);border:1px solid var(--purple);color:var(--purple-light);border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif;margin-top:6px;transition:background .2s}
+.cs-btn:hover{background:rgba(124,58,237,.2)}
+
+/* ══════════════════════════════════
+   FAB
+══════════════════════════════════ */
+.fab{position:fixed;bottom:22px;right:22px;width:46px;height:46px;background:var(--purple);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 22px var(--purple-glow);z-index:998;border:none;transition:transform .2s}
+.fab:hover{transform:scale(1.08)}
+
+/* ══════════════════════════════════
+   TOASTS
+══════════════════════════════════ */
+.toast-xp{position:fixed;bottom:80px;right:22px;z-index:9997;background:linear-gradient(135deg,var(--purple),var(--purple-light));color:#fff;padding:11px 18px;border-radius:50px;font-size:12px;font-weight:700;box-shadow:0 6px 24px var(--purple-glow);display:flex;align-items:center;gap:7px;animation:tIn .35s ease,tOut .35s ease 2.65s forwards;pointer-events:none}
+.toast-streak{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:9997;background:var(--bg2);border:1px solid var(--orange);color:var(--text);padding:12px 22px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 6px 24px rgba(249,115,22,.25);display:flex;align-items:center;gap:9px;white-space:nowrap;animation:tIn .35s ease,tOut .35s ease 3.65s forwards;pointer-events:none}
+.toast-level{position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:9997;background:var(--bg2);border:1px solid var(--purple);color:var(--text);padding:12px 22px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 6px 24px var(--purple-glow);display:flex;align-items:center;gap:9px;white-space:nowrap;animation:tIn .35s ease,tOut .35s ease 3.65s forwards;pointer-events:none}
+@keyframes tIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tInCenter{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes tOut{from{opacity:1}to{opacity:0}}
+.toast-streak,.toast-level{animation:tInCenter .35s ease,tOutCenter .35s ease 3.65s forwards}
+@keyframes tOutCenter{from{opacity:1;transform:translateX(-50%) translateY(0)}to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">y!</div>
+      <span class="auth-logo-text">youth! <span>space</span></span>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuth('login')">Entrar</button>
+      <button class="auth-tab" onclick="switchAuth('register')">Criar conta</button>
+    </div>
+    <div class="auth-panel active" id="panel-login">
+      <div class="auth-title">Bem-vindo de volta</div>
+      <div class="auth-sub">Acesse sua conta e continue aprendendo</div>
+      <div class="auth-field">
+        <label class="auth-label">E-mail</label>
+        <input id="login-email" type="email" class="auth-input" placeholder="seuemail@exemplo.com">
+        <div class="auth-error" id="login-email-err">E-mail nao encontrado</div>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Senha</label>
+        <input id="login-pass" type="password" class="auth-input" placeholder="••••••••">
+        <div class="auth-error" id="login-pass-err">Senha incorreta</div>
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Entrar na plataforma</button>
+      <div class="auth-demo">Acesso rapido: <a onclick="fillDemo()">usar conta de demonstracao</a></div>
+    </div>
+    <div class="auth-panel" id="panel-register">
+      <div class="auth-title">Crie sua conta</div>
+      <div class="auth-sub">Comece sua jornada de aprendizado hoje</div>
+      <div class="auth-row">
+        <div class="auth-field">
+          <label class="auth-label">Nome</label>
+          <input id="reg-name" type="text" class="auth-input" placeholder="Seu nome">
+          <div class="auth-error" id="reg-name-err">Campo obrigatorio</div>
+        </div>
+        <div class="auth-field">
+          <label class="auth-label">Sobrenome</label>
+          <input id="reg-sobrenome" type="text" class="auth-input" placeholder="Sobrenome">
+        </div>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">E-mail</label>
+        <input id="reg-email" type="email" class="auth-input" placeholder="seuemail@exemplo.com">
+        <div class="auth-error" id="reg-email-err">E-mail ja cadastrado ou invalido</div>
+      </div>
+      <div class="auth-row">
+        <div class="auth-field">
+          <label class="auth-label">Senha</label>
+          <input id="reg-pass" type="password" class="auth-input" placeholder="Min. 6 caracteres">
+          <div class="auth-error" id="reg-pass-err">Minimo 6 caracteres</div>
+        </div>
+        <div class="auth-field">
+          <label class="auth-label">Confirmar</label>
+          <input id="reg-pass2" type="password" class="auth-input" placeholder="Repita a senha">
+          <div class="auth-error" id="reg-pass2-err">Senhas nao coincidem</div>
+        </div>
+      </div>
+      <button class="auth-btn" onclick="doRegister()">Criar minha conta</button>
+      <div class="auth-success" id="reg-success">Conta criada com sucesso! Fazendo login...</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="hamburger"><span></span><span></span><span></span></button>
+    <div class="logo" onclick="showPage('home')">
+      <div class="logo-icon">y!</div>
+      <span class="logo-text">youth! <span>space</span></span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="xp-badge" id="xpBadge" onclick="toggleDropdown('xpDrop',event)">
+      <div class="xp-level" id="tb-level">1</div>
+      <span class="xp-num" id="tb-xp">500 XP</span>
+      <div class="dropdown xp-dropdown" id="xpDrop">
+        <div class="xp-dd-inner">
+          <div class="xp-dd-row"><span>Nivel</span><span id="dd-lvl">1</span></div>
+          <div class="xp-dd-row"><span>XP atual</span><span id="dd-xp-cur">500</span></div>
+          <div class="xp-dd-row"><span>Proximo nivel</span><span id="dd-xp-next">1.000</span></div>
+          <div class="xp-dd-row"><span>Faltam</span><span id="dd-xp-rem" style="color:var(--purple-light)">500 XP</span></div>
+          <div class="xp-dd-bar"><div class="xp-dd-fill" id="dd-xp-bar" style="width:50%"></div></div>
+          <div class="xp-dd-pct" id="dd-xp-pct">50%</div>
+        </div>
+      </div>
+    </div>
+    <div class="streak-badge" id="streakBadge" onclick="toggleDropdown('streakDrop',event)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2c0 0-5 5-5 11a5 5 0 0 0 10 0c0-4-2.5-7-2.5-7s-1 3-2.5 3-1.5-2-1.5-2l1.5 6"/></svg>
+      <span id="tb-streak">1</span>
+      <div class="dropdown streak-dropdown" id="streakDrop">
+        <button class="streak-dd-close" onclick="closeAll();event.stopPropagation()">✕</button>
+        <div class="streak-dd-head">
+          <div class="streak-dd-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2"><path d="M12 2c0 0-5 5-5 11a5 5 0 0 0 10 0c0-4-2.5-7-2.5-7s-1 3-2.5 3-1.5-2-1.5-2l1.5 6"/></svg>Streak diario</div>
+          <div class="streak-dd-sub">Faca login todo dia e ganhe +50 XP</div>
+        </div>
+        <div class="streak-dd-body">
+          <div class="streak-cal">
+            <div class="streak-cal-lbl">Historico — ultimos 14 dias</div>
+            <div class="streak-days-grid" id="calGrid"></div>
+          </div>
+          <div class="streak-stats-col">
+            <div class="streak-big">
+              <div class="streak-big-lbl">Sequencia atual</div>
+              <div class="streak-big-val" id="dd-streak">1</div>
+              <div class="streak-big-sub">dias seguidos</div>
+            </div>
+            <div class="streak-mini"><span class="streak-mini-lbl">Recorde</span><span class="streak-mini-val" id="dd-best">1 dias</span></div>
+            <div class="streak-mini"><span class="streak-mini-lbl">XP hoje</span><span id="dd-today-xp" style="color:var(--green);font-weight:700;font-size:12px">+50</span></div>
+            <div class="streak-mini"><span class="streak-mini-lbl">Ultimo login</span><span class="streak-mini-val" id="dd-last" style="font-size:10px">-</span></div>
+          </div>
+        </div>
+        <div class="streak-legend">
+          <div class="streak-legend-item"><div class="s-legend-dot" style="background:rgba(249,115,22,.35)"></div>Com streak</div>
+          <div class="streak-legend-item"><div class="s-legend-dot" style="background:var(--purple-dim);border:1px solid var(--purple)"></div>Hoje</div>
+        </div>
+      </div>
+    </div>
+    <button class="icon-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </button>
+    <div class="avatar-btn" id="avatarBtn" onclick="toggleDropdown('avatarDrop',event)">
+      <span id="tb-initial">R</span>
+      <div class="dropdown avatar-dropdown" id="avatarDrop">
+        <div class="avatar-dd-head">
+          <div class="avatar-dd-pic" id="dd-ava-pic">R</div>
+          <div>
+            <div class="avatar-dd-name" id="dd-ava-name">rian</div>
+            <div class="avatar-dd-email" id="dd-ava-email">riangomes2310@gmail.com</div>
+            <div class="avatar-dd-lvl">Nivel <span id="dd-ava-lvl">1</span> &nbsp;·&nbsp; XP: <span id="dd-ava-xp">500</span></div>
+          </div>
+        </div>
+        <div class="dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Meu Perfil</div>
+        <div class="dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Notificacoes</div>
+        <div class="dd-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Configuracoes</div>
+        <div style="height:1px;background:var(--border);margin:5px 0"></div>
+        <div class="dd-item danger" onclick="doLogout()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sair</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="app-body">
+  <aside>
+    <nav>
+      <div class="nav-item active" id="nav-home" onclick="showPage('home')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Home</div>
+      <div class="nav-item" id="nav-planos" onclick="showPage('planos')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>Planos</div>
+      <div class="nav-item" id="nav-nik" onclick="showPage('nik')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></span>Nik</div>
+      <div class="nav-section-label">Aprendizagem</div>
+      <div class="nav-item" id="nav-meus" onclick="showPage('meus')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>Meus Conteudos</div>
+      <div class="nav-item" id="nav-jornada" onclick="showPage('jornada')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>Minha Jornada</div>
+      <div class="nav-item" id="nav-ranking" onclick="showPage('ranking')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="18 15 12 9 6 15"/></svg></span>Ranking</div>
+      <div class="nav-item" id="nav-cursos" onclick="showPage('cursos')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>Cursos</div>
+      <div class="nav-item" id="nav-projetos" onclick="showPage('projetos')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>Projetos</div>
+      <div class="nav-item" id="nav-trilhas" onclick="showPage('trilhas')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-9"/></svg></span>Trilhas</div>
+      <div class="nav-item" id="nav-eventos" onclick="showPage('eventos')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>Eventos</div>
+      <div class="nav-section-label">Suporte</div>
+      <div class="nav-item" id="nav-ajuda" onclick="showPage('ajuda')"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>Ajuda</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="theme-row">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <div class="toggle-track" onclick="toggleTheme()"><div class="toggle-thumb"></div></div>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="home-hero">
+        <h1>Bem-vindo de volta, <span id="hero-name">rian</span>!</h1>
+        <p>Continue sua jornada. Voce esta progredindo muito bem!</p>
+      </div>
+      <div class="home-content">
+        <div class="home-main">
+          <div class="perf-card">
+            <div class="perf-header">
+              <div><div class="perf-title">Desempenho — XP &amp; Streaks</div><div class="perf-sub">Ultimos 7 dias de atividade</div></div>
+              <div style="display:flex;flex-direction:column;gap:7px;align-items:flex-end">
+                <div class="tab-group"><button class="tab-btn active">Semanal</button><button class="tab-btn">Mensal</button><button class="tab-btn">Anual</button></div>
+                <div class="tab-group" id="metricGroup"><button class="tab-btn active" onclick="switchMetric('xp',this)">XP</button><button class="tab-btn" onclick="switchMetric('streak',this)">Streak</button><button class="tab-btn" onclick="switchMetric('aulas',this)">Aulas</button></div>
+              </div>
+            </div>
+            <div class="chart-area"><canvas id="xpChart"></canvas></div>
+            <div class="chart-days">
+              <div class="chart-day"><div class="dot"></div>Sab</div>
+              <div class="chart-day"><div class="dot"></div>Dom</div>
+              <div class="chart-day"><div class="dot"></div>Seg</div>
+              <div class="chart-day"><div class="dot"></div>Ter</div>
+              <div class="chart-day"><div class="dot"></div>Qua</div>
+              <div class="chart-day"><div class="dot"></div>Qui</div>
+              <div class="chart-day today"><div class="dot"></div>Sex<div class="xp-pill" id="today-pill">+0 XP</div></div>
+            </div>
+            <div class="stats-row">
+              <div class="stat-cell"><div class="stat-label">Streak</div><div class="stat-value" id="h-streak">1 dia</div></div>
+              <div class="stat-cell"><div class="stat-label">Nivel</div><div class="stat-value" id="h-level">Lv 1</div></div>
+              <div class="stat-cell"><div class="stat-label">XP Total</div><div class="stat-value xp-col" id="h-xp">500 XP</div></div>
+            </div>
+          </div>
+          <div style="margin-bottom:24px">
+            <div class="section-title">Novidades</div>
+            <div class="section-sub">Acompanhe as ultimas novidades e ofertas exclusivas da plataforma.</div>
+            <div class="filter-tabs">
+              <div class="filter-tab active">Todos</div><div class="filter-tab">Eventos</div><div class="filter-tab">Novidades</div><div class="filter-tab">Conteudos</div><div class="filter-tab">Ofertas</div>
+            </div>
+            <div class="empty-state"><div class="empty-icon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v2"/><path d="M4 22H2V8h2"/></svg></div>Nenhuma novidade no momento</div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><div class="section-title" style="margin-bottom:0">Topicos da Semana</div><span style="color:var(--muted);font-size:12px">· Comunidade AI</span></div>
+            <div class="topics-grid">
+              <div class="topic-card"><div class="topic-tag">#novidade</div><div class="topic-name">Novo framework de IA open source</div></div>
+              <div class="topic-card"><div class="topic-tag">#desafio</div><div class="topic-name">Desafio de Chatbot com OpenAI</div></div>
+              <div class="topic-card"><div class="topic-tag">#duvida</div><div class="topic-name">Como treinar um modelo em 30min</div></div>
+              <div class="topic-card"><div class="topic-tag">#tendencia</div><div class="topic-name">IA Generativa: Tendencias 2025</div></div>
+              <div class="topic-card"><div class="topic-tag">#evento</div><div class="topic-name">Workshop: Machine Learning</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="home-right">
+          <div class="activity-card">
+            <div class="activity-head"><div class="activity-title">Atividade Recente</div><button class="continue-btn" onclick="showPage('cursos')">Explorar</button></div>
+            <div class="activity-date" id="act-date">Hoje · 0 eventos</div>
+            <div id="act-list"><div class="activity-empty">Sem atividades ainda.</div></div>
+          </div>
+          <div class="promo-card">
+            <div class="promo-eyebrow">Oferta Especial</div>
+            <div class="promo-title">Black Friday<br>BIG SALE</div>
+            <div class="promo-discount">20% OFF</div>
+            <div class="promo-footer">So esta semana</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CURSOS -->
+    <div class="page" id="page-cursos">
+      <div class="page-inner">
+        <div class="courses-banner">
+          <div class="banner-slides" id="bannerSlides">
+            <div class="banner-slide">
+              <div class="banner-content"><div class="banner-tag">Cursos de Tecnologia</div><div class="banner-title">FULL STACK<br>DEVELOPMENT</div><div class="banner-sub">The power of code — domine front e back end</div></div>
+              <div class="banner-visual"><div class="tech-icons"><div class="tech-icon" style="background:#1e40af;color:#fff">JS</div><div class="tech-icon" style="background:#7c2d12;color:#fff">py</div><div class="tech-icon" style="background:#831843;color:#fff">php</div><div class="tech-icon" style="background:#064e3b;color:#fff">TS</div><div class="tech-icon" style="background:#3730a3;color:#fff">C#</div><div class="tech-icon" style="background:#4c1d95;color:#fff">css</div></div></div>
+              <div class="banner-logo">youth!<span>space</span></div>
+            </div>
+            <div class="banner-slide">
+              <div class="banner-content"><div class="banner-tag">Cursos de Tecnologia</div><div class="banner-title">MOBILE<br>DEVELOPMENT</div><div class="banner-sub">Crie apps que conectam pessoas ao futuro</div></div>
+              <div class="banner-visual"><div class="tech-icons"><div class="tech-icon" style="background:#0c4a6e;color:#fff">JS</div><div class="tech-icon" style="background:#164e63;color:#fff">TS</div><div class="tech-icon" style="background:#052e16;color:#fff">Kt</div><div class="tech-icon" style="background:#1c1917;color:#fff">Sw</div></div></div>
+              <div class="banner-logo">youth!<span>space</span></div>
+            </div>
+            <div class="banner-slide" style="background:linear-gradient(135deg,#1a0a00 0%,#2d1500 50%,#0a0a00 100%)">
+              <div class="banner-content"><div class="banner-tag">Marketing Digital</div><div class="banner-title">MARKETING<br>DIGITAL COM IA</div><div class="banner-sub">A melhor escola de tecnologia do Ceara</div></div>
+              <div class="banner-visual"><div class="tech-icons"><div class="tech-icon" style="background:#7c2d12;color:#fff">IA</div><div class="tech-icon" style="background:#134e4a;color:#fff">SEO</div><div class="tech-icon" style="background:#1e1b4b;color:#fff">ADS</div></div></div>
+              <div class="banner-logo">youth!<span>space</span></div>
+            </div>
+          </div>
+          <button class="banner-arrow left" onclick="slideBanner(-1)">&#8592;</button>
+          <button class="banner-arrow right" onclick="slideBanner(1)">&#8594;</button>
+          <div class="banner-dots"><div class="banner-dot active" onclick="goSlide(0)"></div><div class="banner-dot" onclick="goSlide(1)"></div><div class="banner-dot" onclick="goSlide(2)"></div></div>
+        </div>
+        <div class="courses-body">
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="courses-tabs" style="flex:1"><div class="courses-tab active">Explorar</div><div class="courses-tab">Novidades</div></div>
+            <div class="type-btns"><button class="type-btn">Gravados</button><button class="type-btn alt">Ao Vivo</button></div>
+          </div>
+          <div class="filters-row">
+            <button class="filter-btn">Tecnologias <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3l4 4 4-4"/></svg></button>
+            <button class="filter-btn">Conteudos <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3l4 4 4-4"/></svg></button>
+            <button class="filter-btn">Areas <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3l4 4 4-4"/></svg></button>
+            <button class="filter-btn">Niveis <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3l4 4 4-4"/></svg></button>
+          </div>
+          <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">Cursos Recomendados</div>
+          <div class="courses-grid" id="courses-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NIK -->
+    <div class="page" id="page-nik">
+      <div class="nik-layout">
+        <div class="nik-chat">
+          <div class="nik-header">
+            <div class="nik-header-left">
+              <div class="nik-avatar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+              </div>
+              <div>
+                <div class="nik-name">Nik AI — Assistente Inteligente</div>
+                <div class="nik-status"><div class="online-dot"></div>Online · Pronto para ajudar</div>
+              </div>
+            </div>
+            <div class="nik-tabs">
+              <button class="nik-tab active"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat</button>
+              <button class="nik-tab"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Historico</button>
+              <button class="nik-tab"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Caminhos</button>
+            </div>
+          </div>
+          <div class="chat-messages" id="chat-window">
+            <div class="msg bot">
+              <div class="msg-bubble">
+                <div class="msg-bot-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg></div>
+                <div><p class="msg-text">Ola! Sou Nik, sua assistente de IA. Voce pode me enviar uma mensagem de texto ou um audio — estou aqui para ajudar!</p><span class="msg-time" id="initTime"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <!-- Recording bar (shown while recording) -->
+            <div class="recording-bar" id="recordingBar">
+              <div class="rec-dot"></div>
+              <span class="rec-label">Gravando...</span>
+              <div class="rec-waveform" id="recWaveform"></div>
+              <span class="rec-timer" id="recTimer">0:00</span>
+              <button class="rec-cancel" onclick="cancelRecording()">Cancelar</button>
+              <button class="rec-send" onclick="stopAndPreview()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                Parar
+              </button>
+            </div>
+            <!-- Audio preview (shown after recording stops) -->
+            <div class="audio-preview" id="audioPreview">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span class="preview-label">Audio gravado</span>
+              <span class="preview-dur" id="previewDur">0:00</span>
+              <button class="preview-discard" onclick="discardAudio()">Descartar</button>
+              <button class="preview-send" onclick="sendAudioMessage()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                Enviar audio
+              </button>
+            </div>
+            <!-- Main input row -->
+            <div class="chat-input-row">
+              <input type="text" id="user-input" class="chat-input" placeholder="Digite sua mensagem ou grave um audio...">
+              <button class="flash-btn" title="Modo flash">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </button>
+              <button class="mic-btn" id="micBtn" onclick="toggleRecording()" title="Gravar audio">
+                <svg id="micIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="23"/>
+                  <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+              </button>
+              <button class="send-btn" onclick="sendMessage()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="nik-right">
+          <div class="nik-info-card">
+            <div class="nik-info-row"><span class="nik-info-lbl">Provider</span><span class="nik-info-val">n8n Webhook</span></div>
+            <div class="nik-info-row"><span class="nik-info-lbl">Status</span><span class="nik-info-val green">Online</span></div>
+            <div class="nik-info-row"><span class="nik-info-lbl">Audio</span><span class="nik-info-val green" id="audioStatus">Disponivel</span></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-title">Acoes Rapidas</div>
+            <div class="action-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Ver Historico</div>
+            <div class="action-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Caminhos</div>
+            <div class="action-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Prompts Melhorados</div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-card-title">Estatisticas Nik</div>
+            <div class="stat-item"><span class="stat-item-lbl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Conversas</span><span class="stat-item-val" id="nik-convs">0</span></div>
+            <div class="stat-item"><span class="stat-item-lbl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>Audios enviados</span><span class="stat-item-val" id="nik-audios">0</span></div>
+            <div class="stat-item"><span class="stat-item-lbl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>XP no Nik</span><span class="stat-item-val" id="nik-xp" style="color:var(--purple-light)">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANOS -->
+    <div class="page" id="page-planos">
+      <div class="planos-page">
+        <div class="planos-hero">
+          <div class="plano-badge">Escolha seu plano perfeito</div>
+          <div class="planos-title">Acelere sua carreira</div>
+          <div class="planos-sub">Acesso ilimitado a cursos, trilhas, projetos e eventos.</div>
+          <div class="planos-stats"><span>10.000+ <strong style="color:var(--text)">alunos</strong></span><span style="color:var(--border3)">|</span><span>4.9/5 <strong style="color:var(--text)">avaliacao</strong></span><span style="color:var(--border3)">|</span><span>Garantia de <strong style="color:var(--text)">7 dias</strong></span></div>
+        </div>
+        <div class="plans-grid">
+          <div class="plan-card">
+            <div class="plan-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+            <div class="plan-name">Plano Start</div>
+            <div class="plan-desc">Plano inicial para comecar seus estudos.</div>
+            <div class="plan-price">R$ 97<span>.90/mes</span></div>
+            <div class="plan-period">Cobrado mensalmente</div>
+            <ul class="plan-features"><li>Acesso a cursos basicos</li><li>Certificados de conclusao</li><li>Comunidade de alunos</li><li>Suporte por email</li></ul>
+            <button class="plan-cta outline" onclick="addXP(10,'Plano Start visitado')">Comecar Agora</button>
+          </div>
+          <div class="plan-card popular">
+            <div class="popular-badge">MAIS POPULAR</div>
+            <div class="plan-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+            <div class="plan-name">ENTERPRISE</div>
+            <div class="plan-desc">Acesso completo a toda a plataforma.</div>
+            <div class="plan-price">R$ 0<span>.49/mes</span></div>
+            <div class="plan-period">Cobrado mensalmente</div>
+            <ul class="plan-features"><li>Tudo do plano Start</li><li>Trilhas ilimitadas</li><li>Projetos praticos reais</li><li>Mentoria com instrutores</li><li>Nik AI sem limites</li></ul>
+            <button class="plan-cta filled" onclick="addXP(50,'Assinou Enterprise')">Assinar Agora</button>
+            <div class="plan-guarantee">Garantia 7 dias · Cancele quando quiser</div>
+          </div>
+        </div>
+        <div class="all-plans-section">
+          <div class="all-plans-card">
+            <div class="all-plans-title">Todos os planos incluem</div>
+            <div class="features-grid">
+              <div class="feat-item"><div class="feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.6"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><div class="feat-name">Acesso instantaneo</div><div class="feat-desc">Comece imediatamente</div></div>
+              <div class="feat-item"><div class="feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="feat-name">Garantia total</div><div class="feat-desc">7 dias sem riscos</div></div>
+              <div class="feat-item"><div class="feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="feat-name">Comunidade</div><div class="feat-desc">Networking ativo</div></div>
+              <div class="feat-item"><div class="feat-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="feat-name">Certificados</div><div class="feat-desc">Reconhecidos no mercado</div></div>
+            </div>
+          </div>
+          <div class="support-section">Ainda tem duvidas? Fale com nosso suporte<br><button class="support-btn">Falar com Suporte</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEUS CONTEUDOS -->
+    <div class="page" id="page-meus">
+      <div class="my-contents">
+        <div class="page-title">Meus Conteudos</div>
+        <div class="page-sub">Continue seu caminho de aprendizado</div>
+        <div class="content-tabs">
+          <div class="content-tab active"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 19 12 5 21 5 3"/></svg>Em andamento</div>
+          <div class="content-tab"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Turmas</div>
+          <div class="content-tab"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Salvos</div>
+          <div class="content-tab"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Projetos</div>
+        </div>
+        <div class="pills">
+          <button class="pill active">Todos</button><button class="pill">Trilha</button><button class="pill">Curso</button><button class="pill">Evento Gravado</button><button class="pill">Conteudos Extras</button>
+        </div>
+        <div class="empty-state" style="margin-top:40px">
+          <div class="empty-icon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+          <div style="font-size:15px;font-weight:700;color:var(--text)">Nenhum conteudo em progresso</div>
+          <div style="font-size:12px;text-align:center;max-width:340px;color:var(--muted)">Quando voce comecar cursos ou trilhas, eles aparecrao aqui.</div>
+          <button class="cs-btn" onclick="showPage('cursos')">Explorar Cursos</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MINHA JORNADA -->
+    <div class="page" id="page-jornada">
+      <div class="coming-soon">
+        <div class="cs-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.6"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="cs-title">Tera novas novidades!</div>
+        <div class="cs-sub">O futuro esta sendo construido com muito carinho para voce.</div>
+      </div>
+    </div>
+
+    <!-- RANKING -->
+    <div class="page" id="page-ranking">
+      <div class="ranking-page">
+        <div class="page-title">Ranking</div>
+        <div class="page-sub">Veja sua posicao entre os melhores alunos da plataforma</div>
+        <table class="ranking-table">
+          <thead><tr><th>#</th><th>Aluno</th><th>XP</th><th>Streak</th><th>Nivel</th></tr></thead>
+          <tbody>
+            <tr><td class="rank-pos gold">1</td><td><div class="rank-user"><div class="rank-ava" style="background:linear-gradient(135deg,#f59e0b,#d97706)">A</div><div><div class="rank-name">Ana Silva</div><div class="rank-level">Nivel 5</div></div></div></td><td class="rank-xp">12.450 XP</td><td><div class="rank-streak-cell"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c0 0-5 5-5 11a5 5 0 0 0 10 0c0-4-2.5-7-2.5-7s-1 3-2.5 3-1.5-2-1.5-2l1.5 6"/></svg>42</div></td><td>5</td></tr>
+            <tr><td class="rank-pos silver">2</td><td><div class="rank-user"><div class="rank-ava" style="background:linear-gradient(135deg,#6b7280,#4b5563)">M</div><div><div class="rank-name">Marcos Lima</div><div class="rank-level">Nivel 4</div></div></div></td><td class="rank-xp">9.800 XP</td><td><div class="rank-streak-cell"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c0 0-5 5-5 11a5 5 0 0 0 10 0c0-4-2.5-7-2.5-7s-1 3-2.5 3-1.5-2-1.5-2l1.5 6"/></svg>28</div></td><td>4</td></tr>
+            <tr><td class="rank-pos bronze">3</td><td><div class="rank-user"><div class="rank-ava" style="background:linear-gradient(135deg,#b45309,#92400e)">J</div><div><div class="rank-name">Julia Costa</div><div class="rank-level">Nivel 4</div></div></div></td><td class="rank-xp">8.230 XP</td><td><div class="rank-streak-cell"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c0 0-5 5-5 11a5 5 0 0 0 10 0c0-4-2.5-7-2.5-7s-1 3-2.5 3-1.5-2-1.5-2l1.5 6"/></svg>15</div></td><td>4</td></tr>
+            <tr id="my-row"><td class="rank-pos">4</td><td><div class="rank-user"><div class="rank-ava" style="background:linear-gradient(135deg,#7c3aed,#a855f7)">R</div><div><div class="rank-name" id="rank-my-name">rian (voce)</div><div class="rank-level" id="rank-my-lv">Nivel 1</div></div></div></td><td class="rank-xp" id="rank-my-xp">500 XP</td><td><div class="rank-streak-cell"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c0 0-5 5-5 11a5 5 0 0 0 10 0c0-4-2.5-7-2.5-7s-1 3-2.5 3-1.5-2-1.5-2l1.5 6"/></svg><span id="rank-my-sk">1</span></div></td><td id="rank-my-lvn">1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROJETOS -->
+    <div class="page" id="page-projetos">
+      <div class="page-inner">
+        <div class="courses-banner" style="height:180px"><div class="banner-slide" style="background:linear-gradient(135deg,#001a30,#003040,#001020)"><div class="banner-content"><div class="banner-tag">Projetos Praticos</div><div class="banner-title">PROJETOS<br>REAIS</div><div class="banner-sub">Coloque em pratica tudo que aprendeu</div></div><div class="banner-logo">youth!<span>space</span></div></div></div>
+        <div style="padding:24px 28px"><div class="coming-soon" style="padding:60px 0"><div class="cs-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div class="cs-title">Nenhum projeto encontrado</div><div class="cs-sub">Ajuste os filtros ou aguarde novos projetos.</div><button class="cs-btn">Limpar filtros</button></div></div>
+      </div>
+    </div>
+
+    <!-- TRILHAS -->
+    <div class="page" id="page-trilhas">
+      <div class="page-inner">
+        <div class="courses-banner" style="height:180px"><div class="banner-slide" style="background:linear-gradient(135deg,#0f0020,#1a003f,#0d0010)"><div class="banner-content"><div class="banner-tag">Trilhas de Aprendizado</div><div class="banner-title">TRILHAS<br>GUIADAS</div><div class="banner-sub">Caminhos estruturados ate o mercado</div></div><div class="banner-logo">youth!<span>space</span></div></div></div>
+        <div style="padding:24px 28px"><div class="coming-soon" style="padding:60px 0"><div class="cs-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.6"><path d="M3 17l6-6 4 4 8-9"/></svg></div><div class="cs-title">Nenhuma trilha disponivel</div><div class="cs-sub">Fique atento para novidades em breve!</div></div></div>
+      </div>
+    </div>
+
+    <!-- EVENTOS -->
+    <div class="page" id="page-eventos">
+      <div class="page-inner">
+        <div class="courses-banner" style="height:180px"><div class="banner-slide" style="background:linear-gradient(135deg,#0f0020,#1a003f,#0d0010)"><div class="banner-content"><div class="banner-tag">Eventos ao Vivo</div><div class="banner-title">EVENTOS<br>E WORKSHOPS</div><div class="banner-sub">Aprenda ao vivo com especialistas</div></div><div class="banner-logo">youth!<span>space</span></div></div></div>
+        <div style="padding:24px 28px"><div class="coming-soon" style="padding:60px 0"><div class="cs-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="1.6"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="cs-title">Nenhum evento disponivel</div><div class="cs-sub">Fique atento para novidades!</div></div></div>
+      </div>
+    </div>
+
+    <!-- AJUDA -->
+    <div class="page" id="page-ajuda">
+      <div class="ajuda-page">
+        <div class="page-title">Central de Ajuda</div>
+        <div class="page-sub">Encontre respostas e entre em contato conosco</div>
+        <div class="ajuda-tabs">
+          <div class="ajuda-tab active">Guia</div><div class="ajuda-tab">Tutoriais</div><div class="ajuda-tab">Agendar Reuniao</div><div class="ajuda-tab">FAQ</div><div class="ajuda-tab">Abrir Ticket</div>
+        </div>
+        <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px">Guia do Estudante</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Documentacao sobre todas as funcionalidades da plataforma</div>
+        <input type="text" class="ajuda-search" placeholder="Buscar topicos...">
+        <div class="ajuda-grid" id="ajuda-grid"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<button class="fab" onclick="showPage('nik')">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+</button>
+
+<script>
+/* ══════════════════════════════════
+   USER DB
+══════════════════════════════════ */
+const usersDB = {
+  'riangomes2310@gmail.com':{ pass:'123456', name:'rian', initial:'R' },
+  'demo@youthspace.com':    { pass:'demo',   name:'Demo', initial:'D' }
+};
+let currentUser = null;
+
+/* ══════════════════════════════════
+   GAME STATE
+══════════════════════════════════ */
+const XP_TABLE = [0,500,1200,2200,3600,5500,8000,11000,15000,20000];
+let S = { xp:0, level:1, streak:0, bestStreak:0, lastCheckin:null, checkedToday:false, todayXP:0, weekXP:[0,0,0,0,0,0,0], streakDays:[], activity:[], nikConvs:0, nikXP:0, nikAudios:0 };
+const visitedPages = new Set();
+const visitedCourses = new Set();
+
+function xpForLevel(l){ return XP_TABLE[Math.min(l,XP_TABLE.length-1)]||l*1000; }
+function calcLevel(xp){ let l=1; for(let i=1;i<XP_TABLE.length;i++){if(xp>=XP_TABLE[i])l=i+1;else break;} return l; }
+function getNow(){ const d=new Date(); return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function set(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+function fmt(n){ return Number(n).toLocaleString('pt-BR'); }
+function fmtDur(sec){ const m=Math.floor(sec/60); const s=sec%60; return m+':'+(s<10?'0':'')+s; }
+
+/* ══════════════════════════════════
+   AUTH
+══════════════════════════════════ */
+function switchAuth(panel){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&panel==='login')||(i===1&&panel==='register')));
+  document.getElementById('panel-login').classList.toggle('active',panel==='login');
+  document.getElementById('panel-register').classList.toggle('active',panel==='register');
+  clearAuthErrors();
+}
+function clearAuthErrors(){
+  document.querySelectorAll('.auth-error').forEach(e=>e.style.display='none');
+  document.querySelectorAll('.auth-input').forEach(e=>e.classList.remove('error-border'));
+}
+function fillDemo(){ document.getElementById('login-email').value='demo@youthspace.com'; document.getElementById('login-pass').value='demo'; }
+function doLogin(){
+  clearAuthErrors();
+  const email=document.getElementById('login-email').value.trim().toLowerCase();
+  const pass=document.getElementById('login-pass').value;
+  if(!usersDB[email]){ showErr('login-email-err','login-email'); return; }
+  if(usersDB[email].pass!==pass){ showErr('login-pass-err','login-pass'); return; }
+  currentUser={...usersDB[email],email};
+  enterApp();
+}
+function doRegister(){
+  clearAuthErrors();
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass=document.getElementById('reg-pass').value;
+  const pass2=document.getElementById('reg-pass2').value;
+  let ok=true;
+  if(!name){ showErr('reg-name-err','reg-name'); ok=false; }
+  if(!email||!email.includes('@')||usersDB[email]){ showErr('reg-email-err','reg-email'); ok=false; }
+  if(pass.length<6){ showErr('reg-pass-err','reg-pass'); ok=false; }
+  if(pass!==pass2){ showErr('reg-pass2-err','reg-pass2'); ok=false; }
+  if(!ok) return;
+  const initial=name.charAt(0).toUpperCase();
+  usersDB[email]={pass,name,initial};
+  currentUser={email,name,pass,initial};
+  const suc=document.getElementById('reg-success');
+  suc.style.display='block';
+  suc.textContent=`Conta criada! Bem-vindo(a), ${name}!`;
+  setTimeout(enterApp,1200);
+}
+function showErr(errId,inputId){
+  document.getElementById(errId).style.display='block';
+  const inp=document.getElementById(inputId); if(inp) inp.classList.add('error-border');
+}
+function enterApp(){
+  document.getElementById('auth-screen').classList.add('hidden');
+  set('tb-initial',currentUser.initial); set('dd-ava-pic',currentUser.initial);
+  set('dd-ava-name',currentUser.name); set('dd-ava-email',currentUser.email);
+  set('hero-name',currentUser.name);
+  doCheckin(); renderCourses(); renderAjuda(); updateUI();
+  checkMicPermission();
+}
+function doLogout(){
+  closeAll();
+  document.getElementById('auth-screen').classList.remove('hidden');
+  S={xp:0,level:1,streak:0,bestStreak:0,lastCheckin:null,checkedToday:false,todayXP:0,weekXP:[0,0,0,0,0,0,0],streakDays:[],activity:[],nikConvs:0,nikXP:0,nikAudios:0};
+  visitedPages.clear(); currentUser=null;
+  clearAuthErrors();
+  document.getElementById('reg-success').style.display='none';
+  document.querySelectorAll('.auth-input').forEach(i=>i.value='');
+  switchAuth('login');
+  cancelRecording();
+}
+
+/* ══════════════════════════════════
+   CHECKIN
+══════════════════════════════════ */
+function doCheckin(){
+  const today=todayStr();
+  if(S.checkedToday) return;
+  const yesterday=new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yStr=yesterday.toISOString().slice(0,10);
+  if(S.lastCheckin===yStr) S.streak++;
+  else if(S.lastCheckin===today) return;
+  else S.streak=1;
+  S.lastCheckin=today; S.checkedToday=true;
+  S.bestStreak=Math.max(S.bestStreak,S.streak);
+  const dayNum=new Date().getDate();
+  if(!S.streakDays.includes(dayNum)) S.streakDays.push(dayNum);
+  addXP(50,'Check-in diario',false);
+  toast('streak','Streak dia '+S.streak+'! +50 XP pelo check-in');
+  buildCal(); updateUI();
+}
+
+/* ══════════════════════════════════
+   XP SYSTEM
+══════════════════════════════════ */
+function addXP(amount,reason,showToast=true){
+  const prevLvl=S.level;
+  S.xp+=amount; S.todayXP+=amount; S.weekXP[6]=(S.weekXP[6]||0)+amount;
+  S.level=calcLevel(S.xp);
+  S.activity.unshift({text:`+${amount} XP — ${reason}`,time:getNow()});
+  if(S.activity.length>12) S.activity.pop();
+  if(showToast) toast('xp',`+${amount} XP — ${reason}`);
+  if(S.level>prevLvl) toast('level',`Level Up! Voce agora e nivel ${S.level}!`);
+  updateUI(); updateChart();
+}
+
+/* ══════════════════════════════════
+   TOASTS
+══════════════════════════════════ */
+function toast(type,msg){
+  document.querySelectorAll('.toast-'+type).forEach(t=>t.remove());
+  const d=document.createElement('div'); d.className='toast-'+type;
+  if(type==='xp') d.innerHTML=`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>${msg}`;
+  else if(type==='streak') d.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2"><path d="M12 2c0 0-5 5-5 11a5 5 0 0 0 10 0c0-4-2.5-7-2.5-7s-1 3-2.5 3-1.5-2-1.5-2l1.5 6"/></svg>${msg}`;
+  else d.innerHTML=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--purple-light)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>${msg}`;
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(),3100);
+}
+
+/* ══════════════════════════════════
+   UI UPDATE
+══════════════════════════════════ */
+function updateUI(){
+  const l=S.level,xp=S.xp,sk=S.streak;
+  const next=xpForLevel(l),prev=xpForLevel(l-1)||0;
+  const pct=l>=XP_TABLE.length?100:Math.min(100,((xp-prev)/(next-prev))*100);
+  set('tb-level',l); set('tb-xp',fmt(xp)+' XP'); set('tb-streak',sk);
+  set('dd-lvl',l); set('dd-xp-cur',fmt(xp)); set('dd-xp-next',fmt(next));
+  set('dd-xp-rem',fmt(next-xp)+' XP');
+  const bar=document.getElementById('dd-xp-bar'); if(bar) bar.style.width=pct.toFixed(1)+'%';
+  set('dd-xp-pct',pct.toFixed(0)+'%');
+  set('dd-streak',sk); set('dd-best',S.bestStreak+' dias');
+  set('dd-today-xp',S.checkedToday?'+50 ganho':'disponivel');
+  if(S.lastCheckin){ const d=new Date(S.lastCheckin+'T12:00:00'); set('dd-last',d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})); }
+  set('dd-ava-lvl',l); set('dd-ava-xp',fmt(xp));
+  set('h-streak',sk+(sk===1?' dia':' dias')); set('h-level','Lv '+l); set('h-xp',fmt(xp)+' XP');
+  set('today-pill','+'+S.todayXP+' XP');
+  set('rank-my-xp',fmt(xp)+' XP'); set('rank-my-lv','Nivel '+l); set('rank-my-lvn',l); set('rank-my-sk',sk);
+  set('nik-convs',S.nikConvs); set('nik-xp',S.nikXP); set('nik-audios',S.nikAudios);
+  const actList=document.getElementById('act-list');
+  const actDate=document.getElementById('act-date');
+  if(actDate) actDate.textContent='Hoje · '+S.activity.length+' evento'+(S.activity.length!==1?'s':'');
+  if(actList){
+    if(!S.activity.length) actList.innerHTML='<div class="activity-empty">Sem atividades ainda.</div>';
+    else actList.innerHTML=S.activity.slice(0,6).map(a=>`<div class="activity-item"><span style="color:var(--text2)">${a.text}</span><span style="color:var(--muted)">${a.time}</span></div>`).join('');
+  }
+}
+
+/* ══════════════════════════════════
+   CHART
+══════════════════════════════════ */
+let chart=null,metric='xp';
+const COLORS={xp:'#7c3aed',streak:'#f97316',aulas:'#22c55e'};
+function initChart(){
+  const ctx=document.getElementById('xpChart');
+  if(!ctx||chart) return;
+  chart=new Chart(ctx,{type:'line',data:{labels:['Sab','Dom','Seg','Ter','Qua','Qui','Sex'],datasets:[{data:[0,0,0,0,0,0,0],borderColor:'#7c3aed',backgroundColor:'rgba(124,58,237,0.07)',borderWidth:2,pointBackgroundColor:'#7c3aed',pointBorderColor:'#7c3aed',pointRadius:4,pointHoverRadius:6,tension:.4,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1a1a',borderColor:'#2a2a2a',borderWidth:1,titleColor:'#fff',bodyColor:'#a855f7',padding:10}},scales:{x:{display:false},y:{display:true,grid:{color:'rgba(128,100,220,0.05)'},ticks:{color:'var(--muted)',font:{size:9}},border:{display:false}}}}});
+}
+function switchMetric(m,btn){
+  metric=m;
+  document.querySelectorAll('#metricGroup .tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  updateChart();
+}
+function updateChart(){
+  if(!chart) return;
+  let data;
+  if(metric==='xp') data=[...S.weekXP];
+  else if(metric==='streak') data=[0,0,0,0,0,0,S.streak];
+  else data=[0,0,0,0,0,0,0];
+  chart.data.datasets[0].data=data;
+  chart.data.datasets[0].borderColor=COLORS[metric];
+  chart.data.datasets[0].backgroundColor=COLORS[metric]+'18';
+  chart.data.datasets[0].pointBackgroundColor=COLORS[metric];
+  chart.data.datasets[0].pointBorderColor=COLORS[metric];
+  chart.update();
+}
+
+/* ══════════════════════════════════
+   CALENDAR
+══════════════════════════════════ */
+function buildCal(){
+  const grid=document.getElementById('calGrid'); if(!grid) return;
+  grid.innerHTML='';
+  ['D','S','T','Q','Q','S','S'].forEach(d=>{ const e=document.createElement('div'); e.className='s-day-lbl'; e.textContent=d; grid.appendChild(e); });
+  const todayNum=new Date().getDate();
+  for(let i=Math.max(1,todayNum-13);i<=todayNum;i++){
+    const c=document.createElement('div'); c.className='s-day'; c.textContent=i;
+    if(i===todayNum) c.classList.add('today');
+    else if(S.streakDays.includes(i)) c.classList.add('streak');
+    grid.appendChild(c);
+  }
+}
+
+/* ══════════════════════════════════
+   COURSES
+══════════════════════════════════ */
+const COURSES_DATA = [
+  {badge:'Assinantes',title:'Marketing Digital com IA',sub:'com IA',duration:'2h40m',level:'Iniciante',price:'R$ 997,00',bg:'linear-gradient(135deg,#1e3a5f,#0d1f3c)',accent:'#3b82f6',id:'mkt'},
+  {badge:'Popular',title:'Full Stack Python + JS',sub:'Python e JavaScript',duration:'120h+',level:'Iniciante',price:'R$ 1.497,00',bg:'linear-gradient(135deg,#1a3a1a,#0a1f0a)',accent:'#22c55e',id:'fullstack'},
+  {badge:'Novidade',title:'Data Science com Power BI',sub:'com Power BI',duration:'80h',level:'Intermediario',price:'R$ 1.297,00',bg:'linear-gradient(135deg,#2d1b00,#1a0d00)',accent:'#f97316',id:'data'},
+  {badge:'Kids & Teens',title:'Robotica Kids e Teens',sub:'Robotica',duration:'40h',level:'Iniciante',price:'R$ 697,00',bg:'linear-gradient(135deg,#1a0020,#0d0015)',accent:'#a855f7',id:'robotics'},
+  {badge:'Profissionalizante',title:'Informatica com IA',sub:'Profissionalizante',duration:'60h',level:'Iniciante',price:'R$ 897,00',bg:'linear-gradient(135deg,#001a30,#000d1a)',accent:'#06b6d4',id:'info'},
+  {badge:'Idiomas',title:'Ingles, Espanhol ou Frances',sub:'Idiomas',duration:'150h',level:'Todos',price:'R$ 1.197,00',bg:'linear-gradient(135deg,#1a1500,#0d0a00)',accent:'#eab308',id:'idiomas'}
+];
+function renderCourses(){
+  const grid=document.getElementById('courses-grid'); if(!grid) return;
+  grid.innerHTML=COURSES_DATA.map(c=>`<div class="course-card" onclick="onCourseClick('${c.id}','${c.title}')"><div class="course-thumb" style="background:${c.bg}"><div class="course-badge">${c.badge}</div>${courseSVG(c)}<div class="course-thumb-label" style="position:relative;z-index:2"><strong style="font-size:17px;font-weight:900;font-style:italic">${c.title}</strong><span style="font-size:11px;opacity:.75">${c.sub}</span></div></div><div class="course-body"><div class="course-name">${c.title}</div><div class="course-meta"><span class="course-duration">${c.duration}</span><span class="course-level">${c.level}</span></div><div class="course-price">${c.price}</div><div class="course-progress"><div class="course-progress-fill" style="width:0%"></div></div></div></div>`).join('');
+}
+function courseSVG(c){
+  const icons={mkt:`<svg style="position:absolute;right:16px;top:50%;transform:translateY(-50%);opacity:.22" width="80" height="80" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="38" stroke="${c.accent}" stroke-width="2"/><path d="M24 52l10-20 8 12 6-8 8 16" stroke="${c.accent}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,fullstack:`<svg style="position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.22" width="80" height="80" viewBox="0 0 80 80" fill="none"><rect x="10" y="20" width="60" height="40" rx="6" stroke="${c.accent}" stroke-width="2"/><path d="M30 36l-8 4 8 4M50 36l8 4-8 4M42 34l-4 12" stroke="${c.accent}" stroke-width="2" stroke-linecap="round"/></svg>`,data:`<svg style="position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.22" width="80" height="80" viewBox="0 0 80 80" fill="none"><path d="M16 60V30l16 14 16-24 16 20" stroke="${c.accent}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="44" r="3" fill="${c.accent}"/><circle cx="48" cy="20" r="3" fill="${c.accent}"/></svg>`,robotics:`<svg style="position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.22" width="80" height="80" viewBox="0 0 80 80" fill="none"><rect x="24" y="28" width="32" height="28" rx="6" stroke="${c.accent}" stroke-width="2"/><rect x="32" y="36" width="6" height="6" rx="2" fill="${c.accent}" opacity=".6"/><rect x="42" y="36" width="6" height="6" rx="2" fill="${c.accent}" opacity=".6"/><path d="M36 50h8M40 28v-8M32 56l-6 6M48 56l6 6M16 40h8M56 40h8" stroke="${c.accent}" stroke-width="2" stroke-linecap="round"/></svg>`,info:`<svg style="position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.22" width="80" height="80" viewBox="0 0 80 80" fill="none"><rect x="16" y="22" width="48" height="34" rx="4" stroke="${c.accent}" stroke-width="2"/><line x1="16" y1="32" x2="64" y2="32" stroke="${c.accent}" stroke-width="2"/><path d="M30 58l-4 6h28l-4-6" stroke="${c.accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,idiomas:`<svg style="position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.22" width="80" height="80" viewBox="0 0 80 80" fill="none"><circle cx="40" cy="40" r="28" stroke="${c.accent}" stroke-width="2"/><path d="M40 12c0 0-16 12-16 28s16 28 16 28" stroke="${c.accent}" stroke-width="2"/><path d="M40 12c0 0 16 12 16 28S40 68 40 68" stroke="${c.accent}" stroke-width="2"/><line x1="14" y1="40" x2="66" y2="40" stroke="${c.accent}" stroke-width="2"/></svg>`};
+  return icons[c.id]||'';
+}
+function onCourseClick(id,title){
+  if(!visitedCourses.has(id)){ visitedCourses.add(id); addXP(25,'Explorou curso: '+title); }
+}
+
+/* ══════════════════════════════════
+   AJUDA
+══════════════════════════════════ */
+const AJUDA_DATA=[
+  {cat:'Navegacao',catColor:'#3b82f6',bg:'linear-gradient(135deg,#0d1f3c,#1e3a5f)',title:'Dashboard do Estudante',desc:'Aprenda a navegar e usar todas as funcionalidades do seu dashboard pessoal.',time:'8 min',tags:['#dashboard','#metricas']},
+  {cat:'Ferramentas',catColor:'#10b981',bg:'linear-gradient(135deg,#0a1f0a,#1a3a1a)',title:'Nik — Assistente de IA',desc:'Descubra como usar o Nik para maximizar seu aprendizado.',time:'10 min',tags:['#nik','#ia']},
+  {cat:'Financeiro',catColor:'#f59e0b',bg:'linear-gradient(135deg,#1a1500,#2d2200)',title:'Sistema de Pagamentos',desc:'Entenda pagamentos, checkout e gerenciamento de planos.',time:'12 min',tags:['#pagamentos','#planos']},
+  {cat:'Aprendizado',catColor:'#ec4899',bg:'linear-gradient(135deg,#1a0020,#2d003a)',title:'Cursos — Matricula e Progresso',desc:'Matricule-se em cursos, acompanhe seu progresso e obtenha certificados.',time:'15 min',tags:['#cursos','#progresso']},
+  {cat:'Gamificacao',catColor:'#8b5cf6',bg:'linear-gradient(135deg,#0f1a00,#1a2d00)',title:'XP, Streaks e Ranking',desc:'Entenda como ganhar XP, manter streaks e subir no ranking.',time:'12 min',tags:['#xp','#streaks']},
+];
+function renderAjuda(){
+  const grid=document.getElementById('ajuda-grid'); if(!grid) return;
+  grid.innerHTML=AJUDA_DATA.map(a=>`<div class="ajuda-card"><div class="ajuda-thumb" style="background:${a.bg}"><svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.12" viewBox="0 0 200 130" fill="none"><circle cx="160" cy="20" r="60" stroke="${a.catColor}" stroke-width="1.5"/><circle cx="160" cy="20" r="40" stroke="${a.catColor}" stroke-width="1"/><circle cx="160" cy="20" r="20" fill="${a.catColor}" opacity="0.3"/></svg><div class="ajuda-cat" style="background:${a.catColor}">${a.cat}</div></div><div class="ajuda-card-body"><div class="ajuda-card-title">${a.title}</div><div class="ajuda-card-desc">${a.desc}</div><div class="ajuda-card-meta"><span>${a.time}</span><span>Guia</span></div><div class="ajuda-tags">${a.tags.map(t=>`<div class="ajuda-tag">${t}</div>`).join('')}</div></div></div>`).join('');
+}
+
+/* ══════════════════════════════════
+   NAVIGATION
+══════════════════════════════════ */
+const navMap={home:'nav-home',planos:'nav-planos',nik:'nav-nik',meus:'nav-meus',jornada:'nav-jornada',ranking:'nav-ranking',cursos:'nav-cursos',projetos:'nav-projetos',trilhas:'nav-trilhas',eventos:'nav-eventos',ajuda:'nav-ajuda'};
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const page=document.getElementById('page-'+name); if(page) page.classList.add('active');
+  const nid=navMap[name]; if(nid){ const e=document.getElementById(nid); if(e) e.classList.add('active'); }
+  closeAll();
+  if(name!=='home'&&!visitedPages.has(name)){ visitedPages.add(name); addXP(5,'Primeira visita: '+name); }
+}
+function toggleTheme(){ document.body.classList.toggle('light'); }
+
+/* ══════════════════════════════════
+   TABS
+══════════════════════════════════ */
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('.tab-btn');
+  if(tab&&!tab.id){ const g=tab.parentElement; g.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); tab.classList.add('active'); }
+  const ftab=e.target.closest('.filter-tab,.content-tab,.ajuda-tab,.courses-tab,.nik-tab');
+  if(ftab){ const p=ftab.parentElement; const sel='.'+ftab.className.trim().split(' ')[0]; p.querySelectorAll(sel).forEach(t=>t.classList.remove('active')); ftab.classList.add('active'); }
+  const pill=e.target.closest('.pill');
+  if(pill){ const p=pill.parentElement; p.querySelectorAll('.pill').forEach(b=>b.classList.remove('active')); pill.classList.add('active'); }
+});
+
+/* ══════════════════════════════════
+   DROPDOWNS
+══════════════════════════════════ */
+function toggleDropdown(id,e){ if(e) e.stopPropagation(); const d=document.getElementById(id); const open=d.classList.contains('open'); closeAll(); if(!open) d.classList.add('open'); }
+function closeAll(){ document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('open')); }
+document.addEventListener('click',closeAll);
+document.querySelectorAll('.dropdown').forEach(d=>d.addEventListener('click',e=>e.stopPropagation()));
+
+/* ══════════════════════════════════
+   BANNER SLIDER
+══════════════════════════════════ */
+let slide=0;
+function slideBanner(d){ slide=(slide+d+3)%3; goSlide(slide); }
+function goSlide(n){ slide=n; const el=document.getElementById('bannerSlides'); if(el) el.style.transform='translateX(-'+n*100+'%)'; document.querySelectorAll('.banner-dot').forEach((d,i)=>d.classList.toggle('active',i===n)); }
+setInterval(()=>slideBanner(1),4500);
+
+/* ══════════════════════════════════
+   CHAT — TEXT
+══════════════════════════════════ */
+const WEBHOOK='https://n8nitalo-n8n.8iw79h.easypanel.host/webhook/youthtest';
+const initTime=document.getElementById('initTime'); if(initTime) initTime.textContent=getNow();
+
+async function sendMessage(){
+  const inp=document.getElementById('user-input');
+  const txt=inp.value.trim(); if(!txt) return;
+  appendMsg('user',txt); inp.value='';
+  S.nikConvs++;
+  const tid=appendTyping();
+  try{
+    const res=await fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chatInput:txt,userName:currentUser?.name||'usuario',type:'text'})});
+    const data=await res.json();
+    const reply=data.output||data.response||data.message||'Recebi sua mensagem!';
+    removeTyping(tid); appendMsg('bot',reply);
+  }catch{
+    removeTyping(tid); appendMsg('bot','Erro ao conectar. Verifique sua conexao e tente novamente.');
+  }
+  addXP(10,'Mensagem para o Nik');
+  S.nikXP+=10; updateUI();
+}
+
+function appendMsg(role,text){
+  const w=document.getElementById('chat-window');
+  const d=document.createElement('div'); d.className='msg '+role;
+  if(role==='bot') d.innerHTML=`<div class="msg-bubble"><div class="msg-bot-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg></div><div><p class="msg-text">${text}</p><span class="msg-time">${getNow()}</span></div></div>`;
+  else d.innerHTML=`<div class="msg-bubble"><p>${text}</p><span class="msg-time">${getNow()}</span></div>`;
+  w.appendChild(d); w.scrollTop=w.scrollHeight;
+}
+
+function appendTyping(){
+  const w=document.getElementById('chat-window');
+  const id='typing-'+Date.now();
+  const d=document.createElement('div'); d.className='msg bot'; d.id=id;
+  d.innerHTML=`<div class="msg-bubble"><div class="msg-bot-icon"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div><div class="typing"><span></span><span></span><span></span></div></div>`;
+  w.appendChild(d); w.scrollTop=w.scrollHeight; return id;
+}
+function removeTyping(id){ const e=document.getElementById(id); if(e) e.remove(); }
+document.getElementById('user-input').addEventListener('keypress',e=>{ if(e.key==='Enter') sendMessage(); });
+
+/* ══════════════════════════════════
+   AUDIO RECORDING
+══════════════════════════════════ */
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingBlob = null;
+let recordingDuration = 0;
+let recordTimer = null;
+let waveAnimFrame = null;
+let analyserNode = null;
+let audioCtx = null;
+let micStream = null;
+let isRecording = false;
+
+// Check mic availability on load
+async function checkMicPermission(){
+  try{
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const hasMic = devices.some(d=>d.kind==='audioinput');
+    const statusEl = document.getElementById('audioStatus');
+    if(!hasMic && statusEl){ statusEl.textContent='Indisponivel'; statusEl.className='nik-info-val'; }
+  } catch(e){}
+}
+
+function toggleRecording(){
+  if(isRecording) stopAndPreview();
+  else startRecording();
+}
+
+async function startRecording(){
+  try{
+    micStream = await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+  } catch(err){
+    appendMsg('bot','Permissao de microfone negada. Verifique as configuracoes do seu navegador.');
+    return;
+  }
+
+  // Setup Web Audio for waveform visualization
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  const source = audioCtx.createMediaStreamSource(micStream);
+  analyserNode = audioCtx.createAnalyser();
+  analyserNode.fftSize = 64;
+  source.connect(analyserNode);
+
+  audioChunks = [];
+  const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+                 : MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
+                 : MediaRecorder.isTypeSupported('audio/ogg') ? 'audio/ogg'
+                 : 'audio/mp4';
+
+  mediaRecorder = new MediaRecorder(micStream, {mimeType});
+  mediaRecorder.ondataavailable = e => { if(e.data.size>0) audioChunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    const ext = mimeType.includes('webm') ? 'webm' : mimeType.includes('ogg') ? 'ogg' : 'mp4';
+    recordingBlob = new Blob(audioChunks, {type: mimeType});
+    recordingBlob._ext = ext;
+  };
+  mediaRecorder.start(100);
+
+  isRecording = true;
+  recordingDuration = 0;
+
+  // Show recording bar, hide input row
+  document.getElementById('recordingBar').classList.add('active');
+  document.getElementById('audioPreview').classList.remove('active');
+  document.getElementById('micBtn').classList.add('recording');
+
+  // Timer
+  set('recTimer', '0:00');
+  recordTimer = setInterval(()=>{
+    recordingDuration++;
+    set('recTimer', fmtDur(recordingDuration));
+    if(recordingDuration >= 120) stopAndPreview(); // auto-stop at 2 min
+  }, 1000);
+
+  // Waveform animation
+  animateWaveform();
+}
+
+function animateWaveform(){
+  if(!analyserNode) return;
+  const bufLen = analyserNode.frequencyBinCount;
+  const dataArr = new Uint8Array(bufLen);
+  const wf = document.getElementById('recWaveform');
+
+  // Build bars on first call
+  if(!wf.children.length){
+    for(let i=0;i<20;i++){
+      const b=document.createElement('div'); b.className='rec-wave-bar';
+      b.style.height='4px'; wf.appendChild(b);
+    }
+  }
+
+  function draw(){
+    if(!isRecording) return;
+    analyserNode.getByteFrequencyData(dataArr);
+    const bars = wf.querySelectorAll('.rec-wave-bar');
+    bars.forEach((bar,i)=>{
+      const idx = Math.floor(i * (bufLen / bars.length));
+      const h = Math.max(4, (dataArr[idx]/255)*22);
+      bar.style.height = h+'px';
+      bar.style.opacity = 0.4 + (dataArr[idx]/255)*0.6;
+    });
+    waveAnimFrame = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function stopAndPreview(){
+  if(!mediaRecorder || mediaRecorder.state==='inactive') return;
+  clearInterval(recordTimer);
+  cancelAnimationFrame(waveAnimFrame);
+  isRecording = false;
+
+  mediaRecorder.stop();
+  micStream.getTracks().forEach(t=>t.stop());
+  if(audioCtx) audioCtx.close().catch(()=>{});
+
+  document.getElementById('micBtn').classList.remove('recording');
+  document.getElementById('recordingBar').classList.remove('active');
+
+  // Show preview
+  setTimeout(()=>{
+    set('previewDur', fmtDur(recordingDuration));
+    document.getElementById('audioPreview').classList.add('active');
+  }, 150);
+}
+
+function cancelRecording(){
+  if(mediaRecorder && mediaRecorder.state!=='inactive') mediaRecorder.stop();
+  clearInterval(recordTimer);
+  cancelAnimationFrame(waveAnimFrame);
+  isRecording = false;
+  if(micStream) micStream.getTracks().forEach(t=>t.stop());
+  if(audioCtx) audioCtx.close().catch(()=>{});
+  recordingBlob = null;
+  document.getElementById('micBtn').classList.remove('recording');
+  document.getElementById('recordingBar').classList.remove('active');
+  document.getElementById('audioPreview').classList.remove('active');
+  // Reset waveform bars
+  const wf = document.getElementById('recWaveform'); if(wf) wf.innerHTML='';
+}
+
+function discardAudio(){
+  recordingBlob = null;
+  document.getElementById('audioPreview').classList.remove('active');
+  const wf = document.getElementById('recWaveform'); if(wf) wf.innerHTML='';
+}
+
+// Build a fake waveform SVG for the message bubble
+function buildAudioWaveform(){
+  const bars = [];
+  for(let i=0;i<22;i++){
+    const h = 4 + Math.floor(Math.random()*18);
+    bars.push(`<div class="audio-bar" style="height:${h}px"></div>`);
+  }
+  return bars.join('');
+}
+
+async function sendAudioMessage(){
+  if(!recordingBlob){ discardAudio(); return; }
+
+  const blob = recordingBlob;
+  const dur = recordingDuration;
+  const ext = blob._ext || 'webm';
+  discardAudio();
+
+  // Append audio bubble to chat
+  appendAudioMsg(dur);
+
+  S.nikConvs++;
+  S.nikAudios++;
+  const tid = appendTyping();
+
+  try{
+    // Convert blob to base64
+    const base64 = await blobToBase64(blob);
+
+    // Send to n8n webhook as multipart FormData
+    // n8n receives: audioBase64, audioMimeType, audioExt, audioDuration, userName, type
+    const formData = new FormData();
+    formData.append('audio', blob, `audio_${Date.now()}.${ext}`);
+    formData.append('userName', currentUser?.name||'usuario');
+    formData.append('type', 'audio');
+    formData.append('audioDuration', String(dur));
+    formData.append('audioMimeType', blob.type);
+    formData.append('audioExt', ext);
+    formData.append('audioBase64', base64);
+
+    const res = await fetch(WEBHOOK, {method:'POST', body: formData});
+    const data = await res.json();
+    const reply = data.output||data.response||data.message||'Audio recebido! Processando sua mensagem de voz...';
+    removeTyping(tid);
+    appendMsg('bot', reply);
+  } catch(err){
+    removeTyping(tid);
+    appendMsg('bot','Audio recebido! Nao consegui processar agora — tente novamente ou envie uma mensagem de texto.');
+  }
+
+  addXP(15, 'Audio enviado para o Nik');
+  S.nikXP += 15;
+  updateUI();
+}
+
+function appendAudioMsg(dur){
+  const w = document.getElementById('chat-window');
+  const d = document.createElement('div'); d.className = 'msg user';
+  d.innerHTML = `<div class="msg-bubble" style="padding:10px 12px;background:var(--purple)">
+    <div class="msg-audio-bubble" style="background:rgba(0,0,0,.2);border-color:rgba(255,255,255,.2)">
+      <button class="audio-play-btn" style="background:rgba(255,255,255,.2)" title="Reproduzir">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="white" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </button>
+      <div class="audio-waveform">${buildAudioWaveform()}</div>
+      <span class="audio-duration" style="color:rgba(255,255,255,.75)">${fmtDur(dur)}</span>
+    </div>
+    <span class="msg-time" style="color:rgba(255,255,255,.55)">${getNow()}</span>
+  </div>`;
+  w.appendChild(d); w.scrollTop = w.scrollHeight;
+}
+
+function blobToBase64(blob){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onloadend = ()=> resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+initChart();
+buildCal();
+</script>
+</body>
+</html>
